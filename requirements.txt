@@ -1,0 +1,19 @@
+# Dependências do projeto (Python 3.11+)
+chromadb>=1.0
+langchain-core>=0.3
+langchain-ollama>=0.3
+langchain-text-splitters>=0.3
+langgraph>=0.2
+ollama>=0.4
+pypdf>=4.0
+pydantic-settings>=2.0
+numpy>=1.26
+rich>=13.0
+
+# MCP (Model Context Protocol)
+mcp>=1.2
+langchain-mcp-adapters>=0.1
+
+# Memória, ferramentas extra e e-mail
+langgraph-checkpoint-sqlite>=2.0
+openpyxl>=3.1

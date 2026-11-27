@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "nimbus-rag": {
+      "command": "/caminho/para/Rag_qwen2.5/.venv/bin/python",
+      "args": ["/caminho/para/Rag_qwen2.5/mcp_server.py"],
+      "env": {
+        "OLLAMA_HOST": "http://localhost:11434",
+        "CHECKPOINT_DB": "/caminho/para/Rag_qwen2.5/checkpoints.sqlite",
+        "SHEETS_DIR": "/caminho/para/Rag_qwen2.5/data/planilhas",
+        "TEXT_ROOT": "/caminho/para/Rag_qwen2.5/data/texto"
+      }
+    }
+  }
+}

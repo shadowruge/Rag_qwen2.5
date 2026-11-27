@@ -1,0 +1,45 @@
+// OpenCode V2 — registrar o servidor MCP local "nimbus-rag".
+// Copie o bloco `mcp` para o seu `opencode.jsonc` (ou crie este arquivo na raiz).
+// `opencode mcp list` mostra se conectou. Tools aparecem como `nimbus-rag_<tool>`
+// (Code Mode: tools.nimbus_rag.<tool>).
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    // Timeouts opcionais (ms). Esta máquina é CPU; dê folga.
+    "timeout": { "startup": 45000, "catalog": 30000, "execution": 600000 },
+    "servers": {
+      "nimbus-rag": {
+        // Servidor local via stdio. `command` = executável + args.
+        "type": "local",
+        // Use o python do venv e o caminho ABSOLUTO do script.
+        "command": [
+          "/caminho/para/Rag_qwen2.5/.venv/bin/python",
+          "/caminho/para/Rag_qwen2.5/mcp_server.py"
+        ],
+        // Diretório de trabalho do servidor.
+        "cwd": "/caminho/para/Rag_qwen2.5",
+        // Variáveis extras. Use {env:NOME} para não gravar segredos no arquivo!
+        "environment": {
+          // Ollama:
+          "OLLAMA_HOST": "http://localhost:11434",
+          // Modelos (ou deixe o .env cuidar):
+          // "LLM_MODEL": "llama3.2:3b",
+          // "EMBED_MODEL": "embeddinggemma:300m",
+          // Memória persistente do agente:
+          "CHECKPOINT_DB": "/caminho/para/Rag_qwen2.5/checkpoints.sqlite",
+          // Ferramentas extra:
+          "SHEETS_DIR": "/caminho/para/Rag_qwen2.5/data/planilhas",
+          "TEXT_ROOT": "/caminho/para/Rag_qwen2.5/data/texto",
+          // E-mail (segredos por substituição de ambiente!):
+          "EMAIL_IMAP_HOST": "{env:EMAIL_IMAP_HOST}",
+          "EMAIL_SMTP_HOST": "{env:EMAIL_SMTP_HOST}",
+          "EMAIL_USER": "{env:EMAIL_USER}",
+          "EMAIL_PASSWORD": "{env:EMAIL_PASSWORD}",
+          "EMAIL_ADDRESS": "{env:EMAIL_ADDRESS}"
+        },
+        // "disabled": false,
+        // "codemode": false   // expõe tools direto no provider em vez de Code Mode
+      }
+    }
+  }
+}

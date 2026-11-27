@@ -1,0 +1,12 @@
+{"question": "Quantos dias de férias os colaboradores têm direito?", "expected_sources": ["rh/politica_ferias.md"], "keywords": ["30 dias"], "reference": "30 dias corridos após completar 12 meses de trabalho."}
+{"question": "Com quanta antecedência devo solicitar as férias?", "expected_sources": ["rh/politica_ferias.md"], "keywords": ["30 dias"], "reference": "A solicitação deve ser feita no portal de RH com pelo menos 30 dias de antecedência."}
+{"question": "Posso vender dias de férias? Quantos?", "expected_sources": ["rh/politica_ferias.md"], "keywords": ["10 dias"], "reference": "Sim, por meio do abono pecuniário é possível vender até 10 dias de férias."}
+{"question": "Quantos dias por semana posso trabalhar remoto?", "expected_sources": ["rh/onboarding.md"], "keywords": ["3 dias"], "reference": "Até 3 dias por semana, com presença obrigatória às terças e quintas."}
+{"question": "Qual é o SLA para um incidente crítico?", "expected_sources": ["ti/guia_suporte.md"], "keywords": ["2 horas"], "reference": "O prazo de primeira resposta para prioridade crítica é de 2 horas."}
+{"question": "Como devo abrir um chamado de TI?", "expected_sources": ["ti/guia_suporte.md"], "keywords": ["helpdesk"], "reference": "Pelo helpdesk.nimbus.example ou pelo canal #suporte-ti no Slack."}
+{"question": "Qual é o preço do plano Pro?", "expected_sources": ["produto/planos.md"], "keywords": ["149"], "reference": "R$ 149 por usuário por mês."}
+{"question": "Quantos usuários o plano Starter permite?", "expected_sources": ["produto/planos.md"], "keywords": ["10 usuários"], "reference": "O plano Starter permite até 10 usuários."}
+{"question": "Qual é o limite diário de alimentação em viagens?", "expected_sources": ["financeiro/reembolsos.md"], "keywords": ["80"], "reference": "O limite é de R$ 80 por dia."}
+{"question": "Em quanto tempo o reembolso é pago após a aprovação?", "expected_sources": ["financeiro/reembolsos.md"], "keywords": ["15 dias úteis"], "reference": "O reembolso é pago em até 15 dias úteis após a aprovação."}
+{"question": "Com que frequência preciso trocar a senha corporativa?", "expected_sources": ["ti/guia_suporte.md"], "keywords": ["90 dias"], "reference": "A troca de senha é obrigatória a cada 90 dias."}
+{"question": "Qual é o CNPJ da Nimbus?", "expected_sources": [], "keywords": [], "unanswerable": true, "reference": "Os documentos não informam o CNPJ da empresa."}

@@ -1,0 +1,4 @@
+Notas de reunião
+- Decidimos usar MCP + SqliteSaver.
+- E-mail para receber informações via IMAP.
+- Planilhas CSV/XLSX e ferramentas de texto.
