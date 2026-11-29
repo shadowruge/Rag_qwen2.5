@@ -45,14 +45,14 @@ MCP_SERVERS: dict = {
         "args": ["mcp_server.py"],
         "cwd": str(PROJECT_ROOT),
     },
-    # Exemplo de servidor HTTP já rodando:
-    # "outro": {"transport": "streamable_http", "url": "http://127.0.0.1:8765/mcp"},
-    # Exemplo de servidor comunitário via npx (requer Node):
-    # "filesystem": {
-    #     "transport": "stdio",
-    #     "command": "npx",
-    #     "args": ["-y", "@modelcontextprotocol/server-filesystem", str(PROJECT_ROOT / "docs")],
-    # },
+
+ # Adicione o servidor de internet aqui:
+    "internet-dados": {
+        "transport": "stdio",
+        "command": str(PROJECT_ROOT / ".venv" / "bin" / "python"),
+        "args": ["mcp_internet.py"],
+        "cwd": str(PROJECT_ROOT),
+
 }
 
 
