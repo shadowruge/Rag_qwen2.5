@@ -45,14 +45,13 @@ MCP_SERVERS: dict = {
         "args": ["mcp_server.py"],
         "cwd": str(PROJECT_ROOT),
     },
-
- # Adicione o servidor de internet aqui:
-    "internet-dados": {
-        "transport": "stdio",
-        "command": str(PROJECT_ROOT / ".venv" / "bin" / "python"),
-        "args": ["mcp_internet.py"],
-        "cwd": str(PROJECT_ROOT),
-
+    # Adicione servidores externos aqui, ex.:
+    # "internet-dados": {
+    #     "transport": "stdio",
+    #     "command": str(PROJECT_ROOT / ".venv" / "bin" / "python"),
+    #     "args": ["mcp_internet.py"],  # arquivo a criar
+    #     "cwd": str(PROJECT_ROOT),
+    # },
 }
 
 
@@ -99,6 +98,11 @@ async def main() -> int:
     else:
         await _run(MemorySaver())
     return 0
+
+
+def cli() -> int:
+    """Entry point síncrono (console script `rag-mcp-client`)."""
+    return asyncio.run(main())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,38 @@
+Copyright (c) 2026 [TITULAR — preencha seu nome / razão social]. All rights reserved.
+
+PROPRIETARY LICENSE (template — have a lawyer review before commercial use)
+
+Permission is granted to the copyright holder only to use, copy, modify,
+and distribute this software. No rights are granted to any third party.
+
+You may NOT:
+  - copy, publish, distribute, sublicense, sell, or otherwise exploit this
+    software or any derivative work, in whole or in part;
+  - use this software for any commercial purpose; or
+  - remove or alter any copyright, trademark, or attribution notice;
+
+unless you have a separate written license agreement from the copyright
+holder.
+
+NOTE ON THIS DECISION
+This project ships a PROPRIETARY license as a sensible default for a
+commercial product. If your intent is "open-core", keep this proprietary
+license for the core and license extensions separately; if your intent is
+a permissive open-source project, replace this file with Apache-2.0 or
+MIT. The choice between proprietary / open-core / permissive is a legal
+and business decision — confirm with counsel. Replace [TITULAR] with your
+legal name or company. Keep this file in all copies.
+
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+NOTE: this project depends on third-party open-source packages (see
+requirements.txt / pyproject.toml), each under its own license. Review
+those before distribution. Local models (e.g. Qwen 2.5 via Ollama,
+embeddinggemma) have their own model licenses — review them before
+commercial use. Qwen 2.5 model license terms are separate from this code.

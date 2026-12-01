@@ -1,0 +1,26 @@
+.git
+.github
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+chroma_db
+docs/.ipynb_checkpoints
+data/**/__pycache__
+# segredos — NUNCA copiar para a imagem:
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+audit.log
+checkpoints.sqlite
+*.sqlite-journal
+# artefatos
+eval/report.json
+dist/
+build/
+*.egg-info/

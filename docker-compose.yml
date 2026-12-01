@@ -1,0 +1,81 @@
+# docker compose up -d
+# App local-first + Ollama. Dados persistidos em volumes named.
+# Preencha LLM_MODEL/EMBED_MODEL conforme seus modelos. Baixe modelos no
+# serviço `ollama-pull` (roda uma vez) ou `docker compose exec ollama ollama pull ...`.
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    ports:
+      - "11434:11434"
+    # Se tiver GPU, adicione `deploy.resources.reservations.devices`. CPU funciona (lento).
+
+  # Baixa os modelos necessários uma vez.
+  ollama-pull:
+    image: ollama/ollama:latest
+    restart: "no"
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama pull embeddinggemma:300m
+        ollama pull qwen2.5:1.5b-instruct
+        # opcional p/ ReAct tool calling:
+        ollama pull llama3.2:3b
+
+  rag:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - LLM_MODEL=qwen2.5:1.5b-instruct
+      - EMBED_MODEL=embeddinggemma:300m
+      - DOCS_DIR=/app/docs
+      - CHROMA_DIR=/app/chroma_db
+      - SHEETS_DIR=/app/data/planilhas
+      - TEXT_ROOT=/app/data/texto
+      - AUDIT_LOG=/app/audit.log
+      - CHECKPOINT_DB=/app/checkpoints.sqlite
+      # AUTH mínima (defina p/ ligar; sem nada = auth off):
+      # - RAG_API_KEY=troque-me-reader
+      # - RAG_ADMIN_API_KEY=troque-me-admin
+      # MCP HTTP:
+      - MCP_TRANSPORT=streamable-http
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8765
+    volumes:
+      - ./docs:/app/docs
+      - ./data:/app/data
+      - chroma_db:/app/chroma_db
+      - ./audit.log:/app/audit.log
+    ports:
+      - "8765:8765"
+      # se usar UI web: publique 8000 e comande `uvicorn webapp:app ...`
+    # NÃO exponha 8765/8000 publicamente sem auth na frente (proxy/SSO + TLS).
+
+  # Opção UI web (descomente):
+  # rag-web:
+  #   build: .
+  #   restart: unless-stopped
+  #   depends_on: [ollama, rag]
+  #   environment:
+  #     - OLLAMA_HOST=http://ollama:11434
+  #     - CHROMA_DIR=/app/chroma_db
+  #     - RAG_API_KEY=troque-me-reader
+  #     - RAG_ADMIN_API_KEY=troque-me-admin
+  #   volumes:
+  #     - ./docs:/app/docs
+  #     - chroma_db:/app/chroma_db
+  #   ports: ["8000:8000"]
+  #   command: ["uvicorn", "webapp:app", "--host", "0.0.0.0", "--port", "8000"]
+
+volumes:
+  ollama_models:
+  chroma_db:

@@ -10,3 +10,12 @@ eval/report.json
 .DS_Store
 checkpoints.sqlite
 *.sqlite-journal
+
+# --- adicionado para produção/empacotamento ---
+audit.log
+dist/
+build/
+.mypy_cache/
+.coverage
+tenants/
+*.sqlite
