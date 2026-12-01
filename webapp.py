@@ -31,7 +31,7 @@ import os
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from starlette.routing import Route
 
 from rag.agent import KnowledgeAgent
@@ -70,6 +70,29 @@ def _role(request: Request) -> str | None:
     return role_for_key(extract_key(request.headers)) if auth_enabled() else "local"
 
 
+def render_text(answer: str, sources) -> str:
+    """Resposta limpa em texto puro: resposta + fontes numeradas. Sem JSON."""
+    answer = (answer or "").strip()
+    lines: list[str] = [answer] if answer else []
+    lines.append("")
+    if sources:
+        lines.append("Fontes:")
+        for s in sources:
+            score = f" (similaridade {s.score:.3f})" if getattr(s, "score", None) is not None else ""
+            label = getattr(s, "label", None) or getattr(s, "source", "")
+            index = getattr(s, "index", "")
+            lines.append(f"[{index}] {label}{score}")
+    else:
+        lines.append("Fontes: nenhuma")
+    return "\n".join(lines).strip()
+
+
+def _format(request: Request, body: dict) -> str:
+    """`format`: 'text' (padrão, limpo) | 'json' (estrutura completa)."""
+    raw = body.get("format") or request.query_params.get("format") or "text"
+    return str(raw).strip().lower()
+
+
 async def health(request: Request) -> JSONResponse:
     try:
         engine = await run_in_threadpool(get_engine)
@@ -100,13 +123,14 @@ async def ask(request: Request) -> JSONResponse:
 
     engine = await run_in_threadpool(get_engine)
     result = await run_in_threadpool(engine.answer, question, k=k, history=history)
-    data = result.to_dict()
     log_event({
         "route": "/ask", "role": _role(request), "question": question,
         "sources": [s.source for s in result.sources],
         "elapsed": round(result.elapsed, 3),
     })
-    return JSONResponse(data)
+    if _format(request, body) == "json":
+        return JSONResponse(result.to_dict())
+    return PlainTextResponse(render_text(result.answer, result.sources))
 
 
 async def agent(request: Request) -> JSONResponse:
@@ -124,12 +148,13 @@ async def agent(request: Request) -> JSONResponse:
 
     bot = await run_in_threadpool(get_agent)
     result = await run_in_threadpool(bot.ask, question, thread_id=thread_id)
-    data = result.to_dict()
     log_event({
         "route": "/agent", "role": _role(request), "question": question,
         "thread_id": thread_id, "elapsed": round(result.elapsed, 3),
     })
-    return JSONResponse(data)
+    if _format(request, body) == "json":
+        return JSONResponse(result.to_dict())
+    return PlainTextResponse(render_text(result.answer, result.sources))
 
 
 def _do_ingest(eng: RAGEngine) -> int:
@@ -194,16 +219,16 @@ small{color:#555}
 <button id="askBtn">Perguntar (RAG)</button>
 <button id="agentBtn">Perguntar (Agente)</button>
 <pre id="out">...</pre>
-<small>API: POST /ask e /agent · GET /health · POST /ingest (admin). Auth opcional por RAG_API_KEY / RAG_ADMIN_API_KEY.</small>
+<small>API: POST /ask e /agent (resposta limpa; format=json p/ estrutura) · GET /health · POST /ingest (admin). Auth opcional por RAG_API_KEY / RAG_ADMIN_API_KEY.</small>
 <script>
 const q=document.getElementById('q'),out=document.getElementById('out');
 async function go(url,extra={}){
   out.textContent='…';
   try{
     const key=localStorage.getItem('rag_key')||'';
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(key?{'X-API-Key':key}:{})},body:JSON.stringify({question:q.value,...extra})});
-    const d=await r.json();
-    out.textContent=JSON.stringify(d,null,2);
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(key?{'X-API-Key':key}:{})},body:JSON.stringify({question:q.value,format:'text',...extra})});
+    const t=await r.text();
+    out.textContent=t;
   }catch(e){out.textContent='Erro: '+e}
 }
 document.getElementById('askBtn').onclick=()=>go('/ask');
