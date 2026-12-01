@@ -17,3 +17,7 @@ langchain-mcp-adapters>=0.1
 # Memória, ferramentas extra e e-mail
 langgraph-checkpoint-sqlite>=2.0
 openpyxl>=3.1
+
+# Feeds RSS + HTTPX p/ ferramentas de internet (mcp_internet.py + rag/agent.py)
+feedparser>=6.0
+httpx>=0.27

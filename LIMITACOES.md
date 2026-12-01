@@ -33,6 +33,44 @@ projeto comercializável por si só.
   ainda sem auth nativa*** (use proxy/gateway ou rede privada);
   `rag/tenancy.py` **multi-tenant esqueleto**.
 
+## ⚠️ Correção importante sobre "100% local" + commit pré-existente `5b78873`
+
+Um commit **não-meu** ("ajust prompts", `5b78873`, já em `origin/main`)
+entrou antes deste incremento e **altera a premissa de local-first**:
+
+- **`rag/agent.py` (modo `graph`) pode buscar dados da INTERNET**, não só
+  RAG local. Por palavras-chave (`_CLIMA_KEYWORDS`, `_FINANCAS_KEYWORDS`,
+  `_NOTICIAS_KEYWORDS`, "bolsa de valores", "rio de janeiro"), `_route_node`
+  chama HTTPS externo e usa isso como contexto:
+  - clima: `https://api.open-meteo.com/v1/forecast` (Rio; **sem enviar
+    pergunta**, mas **chamada externa**);
+  - finanças: `https://www.infomoney.com.br/...`, `feedparser`, e uma URL
+    de cotação via `httpx`;
+  - notícias: `https://news.google.com/rss/search?q=Rio+de+Janeiro...`.
+  **Seus documentos não são enviados** (os argumentos externos são fixos,
+  conforme leitura do código), **mas há saída de rede**. **Não é mais
+  "100% local / sem enviar dados para fora".** Para produto comercial
+  local-first/air-gapped, **remova/desligue** essa rota e o `internet-dados`.
+- **`mcp_internet.py`** (adicionado lá): servidor MCP `InternetDataServer`
+  com `obter_clima_rio`, `obter_noticias_financeiras`, `obter_noticias_cidade`;
+  **chamadas HTTPS externas**; `mcp_client.py` registra `internet-dados`.
+  - **`obter_noticias_cidade` parece quebrada:** monta
+    `https://google.com{query}&hl=...` em vez de `https://news.google.com/rss/search?q=...`.
+  - **faltava `feedparser`** em `requirements.txt`/`pyproject.toml`
+    (e `rag/agent.py` importa `feedparser`+`httpx`); **adicionado** aqui.
+- **`mcp_client.py` estava sintaticamente QUEBRADO em `5b78873`**
+  (`MCP_SERVERS` sem `}` fechando) e referenciava `mcp_internet.py`
+  inexistente *naquele commit*; **corrigido** (e sintaxe revalidada).
+- Minha afirmação anterior de "compileall passou" no push inicial **não
+  cobria** `mcp_client.py`; correção registrada. `pytest` não importa
+  `mcp_client`, por isso não pegava. Agora `compileall` em todos os `.py`
+  rastreados retorna 0 e há verificação de `import`.
+
+> Decisão comercial: escolha explicitamente entre **local-first estrito**
+> (remover rota de internet + `mcp_internet` + `internet-dados`, exigir
+> `feedparser` só se sobrar algo) ou **híbrido local+internet** (declarar
+> claramente saída de rede, revisar LGPD, validar as URLs externas).
+
 ## AINDA pendente (não é "resolvido", só reduzido)
 
 - **Autenticação/SSO/OIDC real**, sessões, MFA, gestão de usuários. A

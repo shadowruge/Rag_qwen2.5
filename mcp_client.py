@@ -45,13 +45,17 @@ MCP_SERVERS: dict = {
         "args": ["mcp_server.py"],
         "cwd": str(PROJECT_ROOT),
     },
-    # Adicione servidores externos aqui, ex.:
-    # "internet-dados": {
-    #     "transport": "stdio",
-    #     "command": str(PROJECT_ROOT / ".venv" / "bin" / "python"),
-    #     "args": ["mcp_internet.py"],  # arquivo a criar
-    #     "cwd": str(PROJECT_ROOT),
-    # },
+    # Servidor MCP externo (adicionado em 'ajust prompts'): dados da internet.
+    # Faz chamadas HTTPS externas (open-meteo, infomoney, news.google). NÃO é
+    # 100% local. Requer `feedparser`. Para uso estritamente local/air-gapped,
+    # remova esta entrada. Observação: `obter_noticias_cidade` em mcp_internet.py
+    # monta URL provavelmente quebrada (https://google.com{query}...).
+    "internet-dados": {
+        "transport": "stdio",
+        "command": str(PROJECT_ROOT / ".venv" / "bin" / "python"),
+        "args": ["mcp_internet.py"],
+        "cwd": str(PROJECT_ROOT),
+    },
 }
 
 
