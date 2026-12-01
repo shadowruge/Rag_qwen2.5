@@ -5,6 +5,13 @@ Sem dependência nova de UI: reusa Starlette (vindo do `mcp`) e o motor
 RAG existente. **Não é produção**: para empresa, ponha atrás de SSO/TLS
 e revisão de segurança (ver LIMITACOES.md).
 
+CONCORRÊNCIA (correção): handlers são `async`, mas todo trabalho
+BLOQUEANTE (ChromaDB, Ollama, ingestão) roda em **threadpool**
+(`starlette.concurrency.run_in_threadpool`). Antes, chamadas síncronas
+na event loop podiam travar o servidor inteiro (porta aberta, mas sem
+responder; nem desligar gracioso). ChromaDB é local/single-writer:
+**não rode várias instâncias sobre o mesmo `chroma_db/`.**
+
 Rotas:
   GET  /health            (sem auth) status + nº de chunks
   GET  /                  (sem auth) página simples
@@ -22,6 +29,7 @@ from __future__ import annotations
 import os
 
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse
 from starlette.routing import Route
@@ -64,7 +72,8 @@ def _role(request: Request) -> str | None:
 
 async def health(request: Request) -> JSONResponse:
     try:
-        chunks = get_engine().store.count()
+        engine = await run_in_threadpool(get_engine)
+        chunks = await run_in_threadpool(engine.store.count)
     except Exception as exc:  # noqa: BLE001
         return JSONResponse({"status": "degraded", "error": str(exc)}, status_code=503)
     return JSONResponse({"status": "ok", "chunks": chunks, "auth": auth_enabled()})
@@ -89,7 +98,8 @@ async def ask(request: Request) -> JSONResponse:
     k = int(k) if isinstance(k, int) or (isinstance(k, str) and k.isdigit()) else None
     history = body.get("history")
 
-    result = get_engine().answer(question, k=k, history=history)
+    engine = await run_in_threadpool(get_engine)
+    result = await run_in_threadpool(engine.answer, question, k=k, history=history)
     data = result.to_dict()
     log_event({
         "route": "/ask", "role": _role(request), "question": question,
@@ -112,7 +122,8 @@ async def agent(request: Request) -> JSONResponse:
         return JSONResponse({"error": "campo 'question' obrigatório"}, status_code=422)
     thread_id = str(body.get("thread_id") or "default")
 
-    result = get_agent().ask(question, thread_id=thread_id)
+    bot = await run_in_threadpool(get_agent)
+    result = await run_in_threadpool(bot.ask, question, thread_id=thread_id)
     data = result.to_dict()
     log_event({
         "route": "/agent", "role": _role(request), "question": question,
@@ -121,21 +132,26 @@ async def agent(request: Request) -> JSONResponse:
     return JSONResponse(data)
 
 
-async def ingest(request: Request) -> JSONResponse:
-    if not is_allowed(extract_key(request.headers), admin=True):
-        return _unauthorized()
+def _do_ingest(eng: RAGEngine) -> int:
     from rag.loader import load_documents
 
-    eng = get_engine()
     chunks, _ = load_documents(
         eng.cfg.docs_dir,
         chunk_size=eng.cfg.chunk_size,
         chunk_overlap=eng.cfg.chunk_overlap,
     )
     eng.store.reset()
-    indexed = eng.store.add(chunks, eng.embedder)
+    return eng.store.add(chunks, eng.embedder)
+
+
+async def ingest(request: Request) -> JSONResponse:
+    if not is_allowed(extract_key(request.headers), admin=True):
+        return _unauthorized()
+    eng = await run_in_threadpool(get_engine)
+    indexed = await run_in_threadpool(_do_ingest, eng)
+    total = await run_in_threadpool(eng.store.count)
     log_event({"route": "/ingest", "role": "admin", "indexed": indexed})
-    return JSONResponse({"status": "ok", "indexed": indexed, "total": eng.store.count()})
+    return JSONResponse({"status": "ok", "indexed": indexed, "total": total})
 
 
 def create_app() -> Starlette:
